@@ -1,0 +1,31 @@
+# The site and the database are open on this computer only
+
+services:
+  app:
+    build: .
+    environment:
+      MONGODB_URL: ${MONGODB_URL:-mongodb://db:27017/todos}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mongo:9.0.9
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    # Nothing uses this folder, but the image would leave a volume for it behind after each "make down"
+    tmpfs: /data/configdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      start_period: 60s
+      start_interval: 1s
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:

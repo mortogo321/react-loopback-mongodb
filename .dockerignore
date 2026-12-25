@@ -1,0 +1,11 @@
+*
+!server/src
+!server/package.json
+!server/bun.lock
+!server/tsconfig.json
+!web/src
+!web/index.html
+!web/package.json
+!web/bun.lock
+!web/tsconfig.json
+!web/vite.config.ts
