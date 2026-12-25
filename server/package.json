@@ -1,39 +1,41 @@
 {
-  "name": "server",
-  "version": "1.0.0",
+  "name": "react-loopback-mongodb-server",
+  "version": "2.0.0",
+  "description": "Todo list API with logins, made with LoopBack and MongoDB",
+  "author": "mortogo321",
+  "license": "MIT",
   "private": true,
-  "packageManager": "bun@1.4.2",
-  "main": "server/server.js",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "node": ">=20"
+    "node": ">=26"
   },
   "scripts": {
-    "lint": "eslint .",
-    "start": "node .",
-    "start-dev": "nodemon .",
-    "test": "eslint ."
+    "build": "tsc",
+    "dev": "tsc && bun run --parallel 'dev:*'",
+    "dev:build": "tsc --watch --preserveWatchOutput",
+    "dev:start": "node --watch --enable-source-maps --no-experimental-webstorage dist/src/main.js",
+    "lint": "biome ci --error-on-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && node --test --enable-source-maps 'dist/test/*.test.js'",
+    "smoke": "bun test/smoke.ts"
   },
   "dependencies": {
-    "compression": "1.8.2",
-    "cors": "2.8.6",
-    "helmet": "8.3.0",
-    "loopback": "3.28.0",
-    "loopback-boot": "3.3.1",
-    "loopback-component-explorer": "6.5.1",
-    "loopback-connector-mongodb": "8.0.2",
-    "serve-favicon": "2.5.1",
-    "strong-error-handler": "6.0.2"
+    "@loopback/authentication": "13.0.2",
+    "@loopback/core": "8.0.2",
+    "@loopback/repository": "9.0.2",
+    "@loopback/rest": "16.0.2",
+    "@loopback/rest-explorer": "9.0.2",
+    "@loopback/security": "0.13.2",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "loopback-connector-mongodb": "8.0.5"
   },
   "devDependencies": {
-    "eslint": "10.11.0",
-    "eslint-config-loopback": "14.0.0",
-    "remarkable": "^2.0.1",
-    "swagger-ui": "^5.33.0"
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
   },
-  "repository": {
-    "type": "",
-    "url": ""
-  },
-  "license": "UNLICENSED",
-  "description": "server"
+  "overrides": {
+    "undici": "^8.14.1"
+  }
 }

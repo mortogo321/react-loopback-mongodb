@@ -2,30 +2,88 @@ name: CI
 
 on:
   push:
-    branches: [master, main]
+    branches: [master]
   pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
 
 jobs:
-  server:
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-      - working-directory: server
-        run: |
-          bun install --frozen-lockfile
-          bun run lint
-          bun run test
-  web:
+          bun-version-file: server/package.json
+
+      - name: Install the dependencies
+        run: make setup
+
+      - name: Check Biome, formatting and types
+        run: make lint
+
+  test:
+    name: Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: server/package.json
+
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-      - working-directory: web
-        run: |
-          bun install --frozen-lockfile
-          bun run build
+          bun-version-file: server/package.json
+
+      - name: Install the dependencies
+        run: make setup
+
+      - name: Start MongoDB, and run the tests
+        run: make test
+
+  build:
+    name: Build and start
+    runs-on: ubuntu-latest
+    needs: [lint, test]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: server/package.json
+
+      # Waits for the health checks, so an image that builds but cannot start fails here
+      - name: Build the image and start everything
+        run: make up
+
+      - name: Sign up and use the list like the page
+        run: make smoke
+
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs
+
+  deploy:
+    name: Deploy (placeholder)
+    runs-on: ubuntu-latest
+    needs: [build]
+    if: github.event_name == 'push'
+    # The variables and secrets of the GitHub repository. One that is not set is empty here, and
+    # docker-compose.yml then uses its default.
+    env:
+      MONGODB_URL: ${{ secrets.MONGODB_URL }}
+      TRUST_PROXY: ${{ vars.TRUST_PROXY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Without --quiet, this prints the secrets with each $ doubled, and GitHub does not hide those
+      - name: Check docker-compose.yml with the settings of a deployment
+        run: docker compose config --quiet
+
+      - name: Mark where a deployment would run
+        run: echo "No infrastructure is attached to this repository, so there is nothing to deploy."
